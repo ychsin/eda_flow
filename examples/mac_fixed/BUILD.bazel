@@ -1,0 +1,54 @@
+load("//eda:defs.bzl", "xlscc_verilog", "iverilog_test", "yosys_synth", "opensta_sta", "opensta_opt")
+
+package(default_visibility = ["//visibility:public"])
+
+# Step 1: Fixed-Point C++ HLS to Verilog using ac_fixed<10, 2, true> & ac_fixed<24, 2, true>
+xlscc_verilog(
+    name = "mac_fixed_verilog",
+    src = "mac_fixed.cc",
+    hdrs = ["//include/ac_compat:ac_fixed.h"],
+    top = "mac_proc",
+    block_pb = "block.textproto",
+    codegen_args = {
+        "pipeline_stages": "2",
+        "clock_period_ps": "1500",
+        "delay_model": "asap7",
+        "reset": "rst",
+        "reset_active_low": "false",
+        "flop_outputs": "true",
+    },
+)
+
+# Step 2: RTL Simulation Verification
+iverilog_test(
+    name = "mac_fixed_test",
+    srcs = [
+        ":mac_fixed_verilog",
+        "mac_fixed_tb.sv",
+    ],
+    top = "mac_fixed_tb",
+)
+
+# Step 3: Logic Synthesis to 7nm ASAP7
+yosys_synth(
+    name = "mac_fixed_synth_asap7",
+    srcs = [":mac_fixed_verilog"],
+    top = "mac_proc_proc",
+    sdc = "constraints.sdc",
+)
+
+# Step 4: Zero-WLM Static Timing Analysis with OpenSTA
+opensta_sta(
+    name = "mac_fixed_sta",
+    netlist = ":mac_fixed_synth_asap7",
+    top = "mac_proc_proc",
+    sdc = "constraints.sdc",
+)
+
+# Step 5: Zero-WLM Timing Closure with OpenSTA
+opensta_opt(
+    name = "mac_fixed_timing_closed",
+    netlist = ":mac_fixed_synth_asap7",
+    top = "mac_proc_proc",
+    sdc = "constraints.sdc",
+)

@@ -44,7 +44,7 @@ def _xlscc_verilog_impl(ctx):
              " ".join(xlscc_flags) + " " + cc_file.path + " --out=" + ir_file.path
     
     ctx.actions.run_shell(
-        inputs = [cc_file, block_pb],
+        inputs = [cc_file, block_pb] + ctx.files.hdrs,
         outputs = [ir_file],
         command = cmd_ir,
         mnemonic = "XlsccToIr",
@@ -98,6 +98,7 @@ xlscc_verilog = rule(
         "src": attr.label(mandatory = True, allow_single_file = [".cc", ".cpp"]),
         "top": attr.string(mandatory = True),
         "block_pb": attr.label(mandatory = True, allow_single_file = True),
+        "hdrs": attr.label_list(allow_files = [".h", ".hpp"]),
         "xlscc_args": attr.string_dict(
             doc = "Optional dictionary of XLSCC flags to override or add to _DEFAULT_XLSCC_ARGS.",
             default = {},

@@ -1,0 +1,16 @@
+name: "mac_proc"
+channels {
+  name: "ch_a"
+  is_input: true
+  type: CHANNEL_TYPE_FIFO
+}
+channels {
+  name: "ch_b"
+  is_input: true
+  type: CHANNEL_TYPE_FIFO
+}
+channels {
+  name: "ch_out"
+  is_input: false
+  type: CHANNEL_TYPE_FIFO
+}

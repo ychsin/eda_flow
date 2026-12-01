@@ -30,3 +30,9 @@ if { [info exists ::env(CLOCK_PERIOD_PS)] && $::env(CLOCK_PERIOD_PS) > 0 } {
 set ABC_CMD "$ABC_CMD -script \"+strash;ifraig;scorr;dc2;dretime;strash;dch,-f;map\""
 
 eval $ABC_CMD
+
+# Map tie-cells for constant 0/1 nets
+if { [file exists $LOGIC_LIB] } {
+    hilomap -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L
+    insbuf -buf BUFx2_ASAP7_75t_R A Y
+}
