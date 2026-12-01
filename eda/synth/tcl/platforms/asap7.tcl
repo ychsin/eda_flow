@@ -22,9 +22,11 @@ if { [file exists $DFF_LIB] } {
     error "ASAP7 DFF library not found at $DFF_LIB"
 }
 
-# ABC Logic mapping to ASAP7 Liberty cells (quote the script string so TCL does not interpret semicolons as command separators)
-if { [file exists $LOGIC_LIB] } {
-    abc -liberty $LOGIC_LIB -script "+strash;ifraig;scorr;dc2;dretime;strash;dch,-f;map"
-} else {
-    error "ASAP7 Logic library not found at $LOGIC_LIB"
+# ABC Logic mapping to ASAP7 Liberty cells with optional timing delay target (-D)
+set ABC_CMD "abc -liberty $LOGIC_LIB"
+if { [info exists ::env(CLOCK_PERIOD_PS)] && $::env(CLOCK_PERIOD_PS) > 0 } {
+    set ABC_CMD "$ABC_CMD -D $::env(CLOCK_PERIOD_PS)"
 }
+set ABC_CMD "$ABC_CMD -script \"+strash;ifraig;scorr;dc2;dretime;strash;dch,-f;map\""
+
+eval $ABC_CMD

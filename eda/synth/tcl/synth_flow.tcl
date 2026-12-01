@@ -20,8 +20,16 @@ set PLATFORM_TCL $::env(PLATFORM_TCL)
 set OUTPUT_NETLIST $::env(OUTPUT_NETLIST)
 set STAT_REPORT [expr {[info exists ::env(STAT_REPORT)] ? $::env(STAT_REPORT) : ""}]
 set VERILOG_SOURCES [expr {[info exists ::env(VERILOG_SOURCES)] ? $::env(VERILOG_SOURCES) : ""}]
+set SDC_FILE [expr {[info exists ::env(SDC_FILE)] ? $::env(SDC_FILE) : ""}]
+set CLOCK_PERIOD_PS [expr {[info exists ::env(CLOCK_PERIOD_PS)] ? $::env(CLOCK_PERIOD_PS) : ""}]
 
 puts "=== eda_flow: Starting Generic Synthesis Flow for Top: $TOP ==="
+if { $SDC_FILE ne "" } {
+    puts "=== eda_flow: Using SDC Timing Constraints: $SDC_FILE ==="
+}
+if { $CLOCK_PERIOD_PS ne "" && $CLOCK_PERIOD_PS > 0 } {
+    puts "=== eda_flow: Target Clock Period: ${CLOCK_PERIOD_PS}ps ==="
+}
 
 # Step 1: Read all verilog sources with -sv enabled
 foreach src [split $VERILOG_SOURCES " "] {
@@ -35,7 +43,6 @@ foreach src [split $VERILOG_SOURCES " "] {
 hierarchy -check -top $TOP
 
 # Step 3: Generic High-Level Synthesis & Optimization without ABC
-# Decomposes wide registers, optimizes logic and prepares netlist for techmapping
 synth -top $TOP -noabc
 
 # Step 4: Source Platform-Specific Mapping Layer (ASAP7, Sky130, Generic, etc.)
