@@ -1,9 +1,11 @@
 
-# Local execution strategies for tools requiring host filesystem access (/opt/xls, /opt/oss-cad-suite, /opt/stdcell)
+# Local execution strategies for tools requiring host filesystem access
 build --strategy=XlsccToIr=local
 build --strategy=XlsOptimizeIr=local
 build --strategy=XlsIrToVerilog=local
 build --strategy=IverilogCompileTest=local
 build --strategy=IverilogSim=local
 build --strategy=YosysSynth=local
+build --strategy=OpenSta=local
+build --strategy=OpenStaOpt=local
 test --test_output=all

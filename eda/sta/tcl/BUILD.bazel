@@ -1,0 +1,6 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "sta_flow.tcl",
+    "sta_opt.tcl",
+])

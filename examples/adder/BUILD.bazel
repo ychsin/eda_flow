@@ -1,7 +1,8 @@
-load("//eda:defs.bzl", "xlscc_verilog", "iverilog_sim", "iverilog_test", "yosys_synth")
+load("//eda:defs.bzl", "xlscc_verilog", "iverilog_sim", "iverilog_test", "yosys_synth", "opensta_sta", "opensta_opt")
 
 package(default_visibility = ["//visibility:public"])
 
+# Step 1: C++ to Verilog HLS
 xlscc_verilog(
     name = "adder_verilog",
     src = "adder.cc",
@@ -9,6 +10,7 @@ xlscc_verilog(
     block_pb = "block.textproto",
 )
 
+# Step 2: RTL Simulation Test
 iverilog_test(
     name = "adder_test",
     srcs = [
@@ -18,19 +20,26 @@ iverilog_test(
     top = "adder_tb",
 )
 
-# Test 1: SDC specifies period 0.4ns (400ps) while clock_period_ps = 800 (SDC should take precedence)
+# Step 3: Logic Synthesis to 7nm ASAP7
 yosys_synth(
-    name = "adder_synth_sdc_priority",
+    name = "adder_synth_asap7",
     srcs = [":adder_verilog"],
     top = "adder_proc",
     sdc = "constraints.sdc",
-    clock_period_ps = 800,
 )
 
-# Test 2: No SDC, fallback to clock_period_ps = 600
-yosys_synth(
-    name = "adder_synth_fallback",
-    srcs = [":adder_verilog"],
+# Step 4: Zero-WLM Static Timing Analysis with OpenSTA
+opensta_sta(
+    name = "adder_sta",
+    netlist = ":adder_synth_asap7",
     top = "adder_proc",
-    clock_period_ps = 600,
+    sdc = "constraints.sdc",
+)
+
+# Step 5: Zero-WLM Timing Closure & Optimization
+opensta_opt(
+    name = "adder_timing_closed",
+    netlist = ":adder_synth_asap7",
+    top = "adder_proc",
+    sdc = "constraints.sdc",
 )
