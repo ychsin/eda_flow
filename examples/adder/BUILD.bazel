@@ -2,7 +2,6 @@ load("//eda:defs.bzl", "xlscc_verilog", "iverilog_sim", "iverilog_test", "yosys_
 
 package(default_visibility = ["//visibility:public"])
 
-# Step 1: C++ to Verilog HLS with ready/valid handshakes
 xlscc_verilog(
     name = "adder_verilog",
     src = "adder.cc",
@@ -10,7 +9,6 @@ xlscc_verilog(
     block_pb = "block.textproto",
 )
 
-# Step 2: RTL Simulation Test (default: no waveform to save resources)
 iverilog_test(
     name = "adder_test",
     srcs = [
@@ -20,30 +18,19 @@ iverilog_test(
     top = "adder_tb",
 )
 
-# Step 2b: RTL Simulation Test with waveform dump
-iverilog_test(
-    name = "adder_test_waveform",
-    srcs = [
-        ":adder_verilog",
-        "adder_tb.sv",
-    ],
-    top = "adder_tb",
-    waveform = "adder_waves.vcd",
-)
-
-# Step 2c: RTL Simulation Build Target
-iverilog_sim(
-    name = "adder_sim",
-    srcs = [
-        ":adder_verilog",
-        "adder_tb.sv",
-    ],
-    top = "adder_tb",
-)
-
-# Step 3: ASIC Gate-Level Synthesis to ASAP7 7nm
+# Test 1: SDC specifies period 0.4ns (400ps) while clock_period_ps = 800 (SDC should take precedence)
 yosys_synth(
-    name = "adder_synth_asap7",
+    name = "adder_synth_sdc_priority",
     srcs = [":adder_verilog"],
     top = "adder_proc",
+    sdc = "constraints.sdc",
+    clock_period_ps = 800,
+)
+
+# Test 2: No SDC, fallback to clock_period_ps = 600
+yosys_synth(
+    name = "adder_synth_fallback",
+    srcs = [":adder_verilog"],
+    top = "adder_proc",
+    clock_period_ps = 600,
 )
