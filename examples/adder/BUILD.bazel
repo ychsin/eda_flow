@@ -1,0 +1,42 @@
+load("//eda:defs.bzl", "xlscc_verilog", "iverilog_sim", "iverilog_test")
+
+package(default_visibility = ["//visibility:public"])
+
+# Step 1: C++ to Verilog HLS with ready/valid handshakes
+xlscc_verilog(
+    name = "adder_verilog",
+    src = "adder.cc",
+    top = "adder",
+    block_pb = "block.textproto",
+)
+
+# Step 2: RTL Simulation Test (default: no waveform to save resources)
+iverilog_test(
+    name = "adder_test",
+    srcs = [
+        ":adder_verilog",
+        "adder_tb.sv",
+    ],
+    top = "adder_tb",
+)
+
+# Step 2b: RTL Simulation Test with waveform dump
+iverilog_test(
+    name = "adder_test_waveform",
+    srcs = [
+        ":adder_verilog",
+        "adder_tb.sv",
+    ],
+    top = "adder_tb",
+    waveform = "adder_waves.vcd",
+)
+
+# Step 2c: RTL Simulation Build Target
+iverilog_sim(
+    name = "adder_sim",
+    srcs = [
+        ":adder_verilog",
+        "adder_tb.sv",
+    ],
+    top = "adder_tb",
+)

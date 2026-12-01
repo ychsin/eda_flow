@@ -1,0 +1,6 @@
+load("//eda/hls:defs.bzl", _xlscc_verilog = "xlscc_verilog")
+load("//eda/sim:defs.bzl", _iverilog_sim = "iverilog_sim", _iverilog_test = "iverilog_test")
+
+xlscc_verilog = _xlscc_verilog
+iverilog_sim = _iverilog_sim
+iverilog_test = _iverilog_test
