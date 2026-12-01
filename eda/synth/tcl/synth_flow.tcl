@@ -45,7 +45,7 @@ if { $SDC_FILE ne "" && [file exists $SDC_FILE] } {
                 } else {
                     set RESOLVED_CLOCK_PERIOD_PS [expr {int($sdc_val)}]
                 }
-                puts "=== eda_flow: [PRIORITY] Clock period extracted from SDC: ${sdc_val} (normalized to ${RESOLVED_CLOCK_PERIOD_PS}ps) ==="
+                puts "=== eda_flow: (PRIORITY) Clock period extracted from SDC: ${sdc_val} (normalized to ${RESOLVED_CLOCK_PERIOD_PS}ps) ==="
                 break
             }
         }
@@ -55,7 +55,7 @@ if { $SDC_FILE ne "" && [file exists $SDC_FILE] } {
 if { $RESOLVED_CLOCK_PERIOD_PS == 0 } {
     if { $FALLBACK_CLOCK_PERIOD_PS > 0 } {
         set RESOLVED_CLOCK_PERIOD_PS $FALLBACK_CLOCK_PERIOD_PS
-        puts "=== eda_flow: [FALLBACK] No clock in SDC; using rule clock_period_ps: ${RESOLVED_CLOCK_PERIOD_PS}ps ==="
+        puts "=== eda_flow: (FALLBACK) No clock in SDC; using rule clock_period_ps: ${RESOLVED_CLOCK_PERIOD_PS}ps ==="
     } else {
         puts "=== eda_flow: No clock constraint provided; optimizing for area ==="
     }
