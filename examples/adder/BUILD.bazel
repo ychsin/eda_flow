@@ -3,11 +3,18 @@ load("//eda:defs.bzl", "xlscc_verilog", "iverilog_sim", "iverilog_test", "yosys_
 package(default_visibility = ["//visibility:public"])
 
 # Step 1: C++ to Verilog HLS
+# Demonstrates overriding codegen_args to match testbench reset (active-high rst) and asap7 delay model
 xlscc_verilog(
     name = "adder_verilog",
     src = "adder.cc",
     top = "adder",
     block_pb = "block.textproto",
+    codegen_args = {
+        "clock_period_ps": "588",
+        "delay_model": "asap7",
+        "reset": "rst",
+        "reset_active_low": "false",
+    },
 )
 
 # Step 2: RTL Simulation Test
