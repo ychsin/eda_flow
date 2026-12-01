@@ -16,8 +16,10 @@ def _xlscc_verilog_impl(ctx):
     block_pb = ctx.file.block_pb
     
     # Step 1: C++ to XLS IR with HLS block FIFO channel specification
-    # xlscc checks 'xls/contrib/xlscc/synth_only/xls_builtin.h' relative to current directory!
-    cmd_ir = "mkdir -p xls/contrib/xlscc && ln -sfn " + synth_dir + " xls/contrib/xlscc/synth_only && " + \
+    # Support both internal kBuiltinHeaderLoc and user includes
+    cmd_ir = "mkdir -p xls/contrib/xlscc && " + \
+             "ln -sfn " + synth_dir + " xls/contrib/xlscc/synth_only && " + \
+             "ln -sfn " + synth_dir + " synth_only && " + \
              xlscc_tool + " --top=" + ctx.attr.top + " --block_pb=" + block_pb.path + " --block_pb_text=true " + cc_file.path + " --out=" + ir_file.path
     
     ctx.actions.run_shell(

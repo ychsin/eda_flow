@@ -1,4 +1,4 @@
-load("//eda:defs.bzl", "xlscc_verilog", "iverilog_sim", "iverilog_test")
+load("//eda:defs.bzl", "xlscc_verilog", "iverilog_sim", "iverilog_test", "yosys_synth")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -39,4 +39,11 @@ iverilog_sim(
         "adder_tb.sv",
     ],
     top = "adder_tb",
+)
+
+# Step 3: ASIC Gate-Level Synthesis to ASAP7 7nm
+yosys_synth(
+    name = "adder_synth_asap7",
+    srcs = [":adder_verilog"],
+    top = "adder_proc",
 )
