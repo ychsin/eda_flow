@@ -1,12 +1,12 @@
-load("//eda:defs.bzl", "xlscc_verilog", "iverilog_sim", "iverilog_test", "yosys_synth", "opensta_sta", "opensta_opt")
+load("//eda:defs.bzl", "xlscc_verilog", "iverilog_test", "yosys_synth", "opensta_sta", "opensta_opt")
 
 package(default_visibility = ["//visibility:public"])
 
-# Step 1: C++ to Verilog HLS
-# Demonstrates overriding codegen_args to match testbench reset (active-high rst) and asap7 delay model
+# Step 1: Fixed-Point C++ HLS to Verilog using ac_fixed<10, 2, true> & ac_fixed<11, 2, true>
 xlscc_verilog(
     name = "adder_verilog",
     src = "adder.cc",
+    hdrs = ["//include/ac_compat:ac_fixed.h"],
     top = "adder",
     block_pb = "block.textproto",
     codegen_args = {
@@ -14,6 +14,7 @@ xlscc_verilog(
         "delay_model": "asap7",
         "reset": "rst",
         "reset_active_low": "false",
+        "flop_outputs": "true",
     },
 )
 

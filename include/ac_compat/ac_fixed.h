@@ -1,6 +1,9 @@
 #pragma once
 
+#if __has_include("synth_only/xls_builtin.h")
 #include "synth_only/xls_builtin.h"
+#endif
+#include "include/ac_compat/ac_int.h"
 
 // =============================================================================
 // Lightweight synthesizable FixedPoint template for Google XLS / XLScc

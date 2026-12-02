@@ -1,3 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
 package(default_visibility = ["//visibility:public"])
 
-exports_files(["ac_fixed.h"])
+exports_files([
+    "ac_fixed.h",
+    "ac_int.h",
+])
+
+cc_library(
+    name = "ac_compat",
+    hdrs = [
+        "ac_fixed.h",
+        "ac_int.h",
+    ],
+)
+
+cc_test(
+    name = "ac_compat_test",
+    srcs = ["ac_compat_test.cc"],
+    copts = ["-std=c++17"],
+    deps = [":ac_compat"],
+)
